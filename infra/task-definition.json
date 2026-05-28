@@ -1,0 +1,31 @@
+{
+  "family": "backtrace-target",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::123456789012:role/<execution-role-placeholder>",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/<task-role-placeholder>",
+  "containerDefinitions": [
+    {
+      "name": "backtrace-target",
+      "image": "<image-uri-placeholder>",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/backtrace-target",
+          "awslogs-region": "<aws-region-placeholder>",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
