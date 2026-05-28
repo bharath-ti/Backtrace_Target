@@ -37,3 +37,10 @@ Run all commands from the repository root.
   - `npm run loadgen -- --url http://localhost:3000 --mode burst-code-bug`
   - `npm run loadgen -- --url http://localhost:3000 --mode burst-dependency`
   - `npm run loadgen -- --url http://localhost:3000 --mode burst-saturation`
+
+## Log file output and deployment recording
+
+- Logs are written to `./logs/app.jsonl` in addition to stdout.
+- The log file is JSON-lines format (one JSON object per line).
+- After committing, run `npm run record-deploy` to record a deployment event.
+- `deployments.json` stores deployment history that the agent uses for suspect commit correlation.

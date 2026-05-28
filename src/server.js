@@ -2,11 +2,20 @@ import express from "express";
 import { fileURLToPath } from "url";
 import failuresRoutes from "./routes/failures.js";
 import healthyRoutes from "./routes/healthy.js";
-import rootLogger from "./logger.js";
+import rootLogger, { logFileStream } from "./logger.js";
 import requestContext from "./middleware/requestContext.js";
 
 const app = express();
 const commitSha = process.env.COMMIT_SHA || "unknown";
+
+process.on("exit", () => {
+  logFileStream.flushSync();
+});
+
+process.on("SIGINT", () => {
+  logFileStream.flushSync();
+  process.exit(0);
+});
 
 app.use(express.json());
 app.use(requestContext);
