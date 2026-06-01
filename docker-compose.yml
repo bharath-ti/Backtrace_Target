@@ -1,0 +1,12 @@
+services:
+  backtrace-target:
+    build:
+      context: .
+      args:
+        COMMIT_SHA: local
+    image: backtrace-target-ti:local
+    container_name: backtrace-target
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./logs:/app/logs

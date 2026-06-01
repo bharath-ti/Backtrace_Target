@@ -3,7 +3,7 @@ import { fileURLToPath } from "url";
 import failuresRoutes from "./routes/failures.js";
 import healthyRoutes from "./routes/healthy.js";
 import rootLogger, { logFileStream } from "./logger.js";
-import requestContext from "./middleware/requestContext.js";
+import requestContext, { toStackTraceArray } from "./middleware/requestContext.js";
 
 const app = express();
 const commitSha = process.env.COMMIT_SHA || "unknown";
@@ -27,19 +27,21 @@ app.use((err, req, res, next) => {
     return next(err);
   }
 
-  req.log.error(
-    {
-      exceptionType: err?.constructor?.name || "Error",
-      dependency: err?.dependency,
-      code: err?.code,
-      reason: err?.reason,
-      cpuLoadMs: err?.cpuLoadMs,
-      stack: err?.stack
-    },
-    err?.message || "internal error"
-  );
+  const statusCode = err?.statusCode || 500;
+  const errorPayload = {
+    error_code: err?.errorCode || err?.code || "INTERNAL_SERVER_ERROR",
+    error_message: err?.message || "internal error",
+    status_code: statusCode,
+    duration_ms: err?.durationMs,
+    dependency: err?.dependency,
+    stack_trace: toStackTraceArray(err?.stack),
+    cause: err?.cause,
+    downstream_call: err?.downstreamCall
+  };
+  req.telemetry.recordError(errorPayload);
+  req.log.error(errorPayload, "Request failed");
 
-  res.status(500).json({
+  res.status(statusCode).json({
     error: "internal error",
     requestId: req.requestId
   });
@@ -49,8 +51,17 @@ function startServer() {
   const port = Number(process.env.PORT || 3000);
   app.listen(port, () => {
     rootLogger.info(
-      { event: "server.start", requestId: "system", endpoint: "system", commitSha, port },
-      "server.start"
+      {
+        event: "server_start",
+        service: process.env.SERVICE_NAME || "backtrace-target",
+        request_id: "system",
+        trace_id: "system",
+        span_id: "system",
+        route: "system",
+        commit_sha: commitSha,
+        port
+      },
+      "Server started"
     );
   });
 }

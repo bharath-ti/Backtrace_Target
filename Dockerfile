@@ -13,6 +13,7 @@ ENV NODE_ENV=production
 COPY --from=deps /app/node_modules ./node_modules
 COPY --chown=node:node package.json ./package.json
 COPY --chown=node:node src ./src
+RUN mkdir -p /app/logs && chown -R node:node /app/logs
 
 EXPOSE 3000
 USER node

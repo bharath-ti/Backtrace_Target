@@ -44,3 +44,17 @@ Run all commands from the repository root.
 - The log file is JSON-lines format (one JSON object per line).
 - After committing, run `npm run record-deploy` to record a deployment event.
 - `deployments.json` stores deployment history that the agent uses for suspect commit correlation.
+
+When running in Docker, mount the logs directory so entries appear on your host machine:
+
+```bash
+docker compose up -d --build
+```
+
+Or with plain Docker:
+
+```bash
+docker run -d --name backtrace-target -p 3000:3000 -v "%cd%/logs:/app/logs" backtrace-target-ti:local
+```
+
+Without the volume mount, logs are written inside the container at `/app/logs/app.jsonl` only.

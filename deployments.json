@@ -1,3 +1,17 @@
 {
-  "deployments": []
+  "deployments": [
+    {
+      "commitSha": "a1420304baf85d4cf98a5c5847a0661cfbc3ff22",
+      "deployedAt": "2026-05-28T15:22:40+05:30",
+      "filesChanged": [
+        ".gitignore",
+        "README.md",
+        "deployments.json",
+        "package.json",
+        "scripts/record-deployment.js",
+        "src/logger.js",
+        "src/server.js"
+      ]
+    }
+  ]
 }
